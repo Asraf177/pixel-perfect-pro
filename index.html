@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Pixel Perfect Pro | AI Design Studio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: black;
+            color: white;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounceSlow {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.4); }
+            70% { box-shadow: 0 0 0 12px rgba(168, 85, 247, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
+        }
+
+        .animate-fade-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        .toast-notification {
+            position: fixed;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #9333ea, #7e22ce);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+            backdrop-filter: blur(8px);
+            font-size: 0.95rem;
+            white-space: nowrap;
+            pointer-events: none;
+            animation: bounceSlow 0.4s ease-out;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(17, 24, 39, 0.6);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(75, 85, 99, 0.5);
+        }
+
+        .hover-glow:hover {
+            border-color: #a855f7;
+            box-shadow: 0 10px 20px -5px rgba(168, 85, 247, 0.3);
+            transform: translateY(-4px);
+        }
+
+        /* Mobile menu */
+        .mobile-nav {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(12px);
+        }
+
+        .mobile-nav.open {
+            max-height: 320px;
+        }
+
+        /* Button pulse */
+        .btn-pulse {
+            animation: glowPulse 2s infinite;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f1f1f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7e22ce;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Notification Toast container -->
+    <div id="toast" class="toast-notification" style="display: none;"></div>
+
+    <!-- Navbar -->
+    <header style="position: sticky; top: 0; z-index: 50; background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid #2d2d2d;">
+        <div style="max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.5rem;">
+            <h1 style="font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #c084fc, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent;">
+                Pixel Perfect Pro
+            </h1>
+            
+            <!-- Desktop Nav -->
+            <nav style="display: none; gap: 2rem; align-items: center;">
+                <a href="#features" style="color: #d1d5db; text-decoration: none; font-weight: 500; transition: color 0.2s;">Features</a>
+                <a href="#tools" style="color: #d1d5db; text-decoration: none; font-weight: 500; transition: color 0.2s;">AI Tools</a>
+                <a href="#pricing" style="color: #d1d5db; text-decoration: none; font-weight: 500; transition: color 0.2s;">Pricing</a>
+                <a href="#contact" style="color: #d1d5db; text-decoration: none; font-weight: 500; transition: color 0.2s;">Contact</a>
+                <button id="getStartedBtn" style="background: linear-gradient(135deg, #7e22ce, #9333ea); border: none; padding: 0.6rem 1.5rem; border-radius: 1rem; font-weight: 600; color: white; cursor: pointer; transition: all 0.2s;">Get Started</button>
+            </nav>
+
+            <!-- Mobile menu button -->
+            <button id="mobileMenuBtn" style="background: none; border: none; color: #d1d5db; cursor: pointer; display: flex; align-items: center; font-size: 1.8rem;" aria-label="Menu">☰</button>
+        </div>
+
+        <!-- Mobile Nav Links -->
+        <div id="mobileNavLinks" class="mobile-nav" style="display: flex; flex-direction: column; padding: 0 1.5rem; gap: 1rem; background: black; border-top: 1px solid #2d2d2d;">
+            <a href="#features" style="color: white; text-decoration: none; font-size: 1.2rem; padding: 0.75rem 0;">Features</a>
+            <a href="#tools" style="color: white; text-decoration: none; font-size: 1.2rem; padding: 0.75rem 0;">AI Tools</a>
+            <a href="#pricing" style="color: white; text-decoration: none; font-size: 1.2rem; padding: 0.75rem 0;">Pricing</a>
+            <a href="#contact" style="color: white; text-decoration: none; font-size: 1.2rem; padding: 0.75rem 0;">Contact</a>
+            <button id="mobileGetStarted" style="background: #7e22ce; border: none; padding: 0.75rem; border-radius: 1rem; font-weight: bold; margin-bottom: 1rem; cursor: pointer;">Get Started</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section style="padding: 5rem 1.5rem; text-align: center; max-width: 1200px; margin: 0 auto;">
+            <div style="display: inline-block; background: rgba(126,34,206,0.2); border: 1px solid #7e22ce; border-radius: 999px; padding: 0.4rem 1.2rem; margin-bottom: 1.8rem;">
+                <span style="color: #d8b4fe;">🚀 AI Powered Creative Studio</span>
+            </div>
+            <h2 style="font-size: 3rem; font-weight: 800; line-height: 1.2; margin-bottom: 1.5rem; background: linear-gradient(135deg, #fff, #c084fc, #67e8f9); -webkit-background-clip: text; background-clip: text; color: transparent;">
+                Create Stunning Designs <br> With Artificial Intelligence
+            </h2>
+            <p style="color: #9ca3af; font-size: 1.2rem; max-width: 720px; margin: 0 auto 2rem;">
+                Design posters, thumbnails, logos, social media graphics and more using powerful AI tools.
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center;">
+                <button id="heroStartBtn" style="background: linear-gradient(135deg, #7e22ce, #9333ea); border: none; padding: 1rem 2rem; border-radius: 1.5rem; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: transform 0.2s;">Start Designing</button>
+                <button id="heroTryAiBtn" style="background: transparent; border: 1px solid #4b5563; padding: 1rem 2rem; border-radius: 1.5rem; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: all 0.2s;">Try AI Generator</button>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section id="features" style="max-width: 1200px; margin: 0 auto; padding: 4rem 1.5rem; display: grid; gap: 1.5rem; grid-template-columns: 1fr;">
+            <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                <div class="glass-card" style="border-radius: 2rem; padding: 2rem; transition: all 0.2s;">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">⚡</div>
+                    <h3 style="font-size: 1.8rem; font-weight: bold; color: #c084fc; margin-bottom: 0.8rem;">Fast AI Design</h3>
+                    <p style="color: #9ca3af;">Generate professional graphics instantly using smart AI tools.</p>
+                </div>
+                <div class="glass-card" style="border-radius: 2rem; padding: 2rem; transition: all 0.2s;">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">🎨</div>
+                    <h3 style="font-size: 1.8rem; font-weight: bold; color: #22d3ee; margin-bottom: 0.8rem;">Modern Templates</h3>
+                    <p style="color: #9ca3af;">Choose from hundreds of ready-made templates.</p>
+                </div>
+                <div class="glass-card" style="border-radius: 2rem; padding: 2rem; transition: all 0.2s;">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">📸</div>
+                    <h3 style="font-size: 1.8rem; font-weight: bold; color: #f472b6; margin-bottom: 0.8rem;">HD Export</h3>
+                    <p style="color: #9ca3af;">Download high-quality images without losing resolution.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI Tools Section -->
+        <section id="tools" style="max-width: 1200px; margin: 0 auto; padding: 4rem 1.5rem;">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <h2 style="font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #c084fc, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent;">Popular AI Tools</h2>
+                <p style="color: #9ca3af; margin-top: 0.8rem;">Everything you need for modern creative design.</p>
+            </div>
+            <div style="display: grid; gap: 1.8rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+                <div class="glass-card tool-card" style="border-radius: 2rem; padding: 1.8rem; transition: all 0.25s; cursor: pointer;">
+                    <div style="background: linear-gradient(135deg, #7e22ce, #a855f7); width: 60px; height: 60px; border-radius: 1.2rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1.2rem;">🎨</div>
+                    <h3 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem;">AI Poster Maker</h3>
+                    <p style="color: #9ca3af;">Create professional posters instantly with AI.</p>
+                    <span style="display: inline-block; margin-top: 1rem; color: #c084fc;">Try now →</span>
+                </div>
+                <div class="glass-card tool-card" style="border-radius: 2rem; padding: 1.8rem; transition: all 0.25s; cursor: pointer;">
+                    <div style="background: linear-gradient(135deg, #7e22ce, #a855f7); width: 60px; height: 60px; border-radius: 1.2rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1.2rem;">🎬</div>
+                    <h3 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem;">Thumbnail Creator</h3>
+                    <p style="color: #9ca3af;">Generate viral YouTube thumbnails in seconds.</p>
+                    <span style="display: inline-block; margin-top: 1rem; color: #c084fc;">Try now →</span>
+                </div>
+                <div class="glass-card tool-card" style="border-radius: 2rem; padding: 1.8rem; transition: all 0.25s; cursor: pointer;">
+                    <div style="background: linear-gradient(135deg, #7e22ce, #a855f7); width: 60px; height: 60px; border-radius: 1.2rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1.2rem;">✨</div>
+                    <h3 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem;">Logo Generator</h3>
+                    <p style="color: #9ca3af;">Design modern logos for your business.</p>
+                    <span style="display: inline-block; margin-top: 1rem; color: #c084fc;">Try now →</span>
+                </div>
+                <div class="glass-card tool-card" style="border-radius: 2rem; padding: 1.8rem; transition: all 0.25s; cursor: pointer;">
+                    <div style="background: linear-gradient(135deg, #7e22ce, #a855f7); width: 60px; height: 60px; border-radius: 1.2rem; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin-bottom: 1.2rem;">🖌️</div>
+                    <h3 style="font-size: 1.5rem; font-weight: bold; margin-bottom: 0.5rem;">Background Remover</h3>
+                    <p style="color: #9ca3af;">Remove image backgrounds with one click.</p>
+                    <span style="display: inline-block; margin-top: 1rem; color: #c084fc;">Try now →</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Showcase Templates -->
+        <section style="background: linear-gradient(to bottom, black, #0a0a0f); padding: 4rem 1.5rem;">
+            <div style="max-width: 1200px; margin: 0 auto; text-align: center;">
+                <h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem;">Professional Design Templates</h2>
+                <p style="color: #9ca3af; margin-bottom: 3rem;">Ready-made modern templates for every creator.</p>
+                <div style="display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                    <div style="background: linear-gradient(145deg, #1f2937, #111827); border-radius: 2rem; height: 280px; display: flex; align-items: center; justify-content: center; flex-direction: column; border: 1px solid #374151;">
+                        <span style="font-size: 4rem; opacity: 0.5;">🎬</span>
+                        <p style="margin-top: 1rem; font-weight: bold;">YouTube Thumbnail</p>
+                        <span style="font-size: 0.8rem; color: #c084fc;">Trending</span>
+                    </div>
+                    <div style="background: linear-gradient(145deg, #1f2937, #111827); border-radius: 2rem; height: 280px; display: flex; align-items: center; justify-content: center; flex-direction: column; border: 1px solid #374151;">
+                        <span style="font-size: 4rem; opacity: 0.5;">📱</span>
+                        <p style="margin-top: 1rem; font-weight: bold;">Instagram Poster</p>
+                        <span style="font-size: 0.8rem; color: #c084fc;">Viral</span>
+                    </div>
+                    <div style="background: linear-gradient(145deg, #1f2937, #111827); border-radius: 2rem; height: 280px; display: flex; align-items: center; justify-content: center; flex-direction: column; border: 1px solid #374151;">
+                        <span style="font-size: 4rem; opacity: 0.5;">✨</span>
+                        <p style="margin-top: 1rem; font-weight: bold;">Business Logo</p>
+                        <span style="font-size: 0.8rem; color: #c084fc;">Modern</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section id="pricing" style="max-width: 1200px; margin: 0 auto; padding: 5rem 1.5rem;">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <h2 style="font-size: 2.5rem; font-weight: 800;">Simple Pricing</h2>
+                <p style="color: #9ca3af;">Flexible plans for creators and businesses.</p>
+            </div>
+            <div style="display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                <!-- Free Plan -->
+                <div style="background: #0f0f13; border-radius: 2rem; padding: 2rem; border: 1px solid #2d2d2d; transition: all 0.2s;">
+                    <h3 style="font-size: 2rem; font-weight: bold;">Free</h3>
+                    <p style="font-size: 2.5rem; font-weight: 800; color: #c084fc; margin: 1rem 0;">₹0</p>
+                    <ul style="list-style: none; margin: 1.5rem 0; display: flex; flex-direction: column; gap: 0.8rem;">
+                        <li>✓ Basic Templates</li>
+                        <li>✓ Limited Downloads</li>
+                        <li>⚠️ Watermark Included</li>
+                    </ul>
+                    <button class="price-btn" style="width: 100%; background: #1f1f2a; border: none; padding: 1rem; border-radius: 1rem; font-weight: bold; cursor: pointer;">Choose Plan</button>
+                </div>
+                <!-- Pro Plan -->
+                <div style="background: #0f0f13; border-radius: 2rem; padding: 2rem; border: 1px solid #a855f7; box-shadow: 0 10px 20px -5px rgba(168,85,247,0.2); transform: scale(1.02);">
+                    <div style="position: relative;">
+                        <span style="position: absolute; top: -1rem; right: 0; background: #a855f7; padding: 0.2rem 1rem; border-radius: 2rem; font-size: 0.7rem; font-weight: bold;">🔥 Most Popular</span>
+                    </div>
+                    <h3 style="font-size: 2rem; font-weight: bold;">Pro</h3>
+                    <p style="font-size: 2.5rem; font-weight: 800; color: #c084fc; margin: 1rem 0;">₹299/mo</p>
+                    <ul style="list-style: none; margin: 1.5rem 0; display: flex; flex-direction: column; gap: 0.8rem;">
+                        <li>✓ Unlimited Downloads</li>
+                        <li>✓ AI Tools Access</li>
+                        <li>✓ No Watermark</li>
+                        <li>✓ Priority Support</li>
+                    </ul>
+                    <button class="price-btn-pro" style="width: 100%; background: linear-gradient(135deg, #7e22ce, #9333ea); border: none; padding: 1rem; border-radius: 1rem; font-weight: bold; color: white; cursor: pointer;">Choose Plan</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Banner -->
+        <section style="padding: 0 1.5rem 4rem 1.5rem;">
+            <div style="max-width: 1000px; margin: 0 auto; background: linear-gradient(135deg, #7e22ce, #c084fc, #22d3ee); border-radius: 3rem; padding: 3rem 2rem; text-align: center;">
+                <h2 style="font-size: 2.2rem; font-weight: bold; margin-bottom: 1rem;">Start Your Creative Journey Today</h2>
+                <p style="margin-bottom: 2rem; font-size: 1.1rem;">Join thousands of creators using Pixel Perfect Pro for AI-powered design.</p>
+                <button id="ctaLaunchBtn" style="background: white; color: black; border: none; padding: 1rem 2rem; border-radius: 2rem; font-weight: bold; font-size: 1.1rem; cursor: pointer; transition: transform 0.2s;">Launch App</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer id="contact" style="border-top: 1px solid #2d2d2d; padding: 2rem 1.5rem; text-align: center; color: #6b7280;">
+        <h3 style="font-size: 1.5rem; font-weight: bold; background: linear-gradient(135deg, #c084fc, #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 0.5rem;">Pixel Perfect Pro</h3>
+        <div style="display: flex; justify-content: center; gap: 1.5rem; margin: 1rem 0;">
+            <a href="#" style="color: #9ca3af; text-decoration: none;" class="footer-link">Twitter</a>
+            <a href="#" style="color: #9ca3af; text-decoration: none;" class="footer-link">Instagram</a>
+            <a href="#" style="color: #9ca3af; text-decoration: none;" class="footer-link">GitHub</a>
+        </div>
+        <p>AI Powered Graphic Design Platform © 2026 All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Toast notification system
+        let toastTimeout;
+        function showNotification(message) {
+            const toast = document.getElementById('toast');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toast.textContent = message;
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                    toast.style.opacity = '1';
+                }, 300);
+            }, 2000);
+        }
+
+        // Interactive demo feedback
+        const demoFeatures = ['AI Poster Maker', 'Thumbnail Creator', 'Logo Generator', 'Background Remover'];
+        document.querySelectorAll('.tool-card').forEach((card, idx) => {
+            card.addEventListener('click', () => {
+                showNotification(`✨ ${demoFeatures[idx]} demo coming soon! Stay tuned ✨`);
+            });
+        });
+
+        // Get Started / CTA buttons
+        const allCtaButtons = ['getStartedBtn', 'mobileGetStarted', 'heroStartBtn', 'ctaLaunchBtn'];
+        allCtaButtons.forEach(id => {
+            const btn = document.getElementById(id);
+            if (btn) btn.addEventListener('click', () => showNotification('🚀 Welcome! Full platform access coming soon.'));
+        });
+
+        // Hero "Try AI Generator" button scrolls to tools
+        const tryAiBtn = document.getElementById('heroTryAiBtn');
+        if (tryAiBtn) {
+            tryAiBtn.addEventListener('click', () => {
+                document.getElementById('tools').scrollIntoView({ behavior: 'smooth' });
+                showNotification('🤖 Explore our AI tools below!');
+            });
+        }
+
+        // Pricing plan buttons
+        document.querySelectorAll('.price-btn, .price-btn-pro').forEach(btn => {
+            btn.addEventListener('click', () => showNotification('💎 Choose a plan — full billing system coming soon.'));
+        });
+
+        // Social footer links demo
+        document.querySelectorAll('.footer-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                showNotification(`📱 Follow us on ${link.innerText} for updates!`);
+            });
+        });
+
+        // Mobile menu toggle
+        const menuBtn = document.getElementById('mobileMenuBtn');
+        const mobileNav = document.getElementById('mobileNavLinks');
+        menuBtn.addEventListener('click', () => {
+            mobileNav.classList.toggle('open');
+            if (mobileNav.classList.contains('open')) {
+                mobileNav.style.maxHeight = '320px';
+            } else {
+                mobileNav.style.maxHeight = '0';
+            }
+        });
+
+        // Smooth scroll for all anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                const target = document.querySelector(targetId);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                    // close mobile menu after click
+                    if (mobileNav.classList.contains('open')) {
+                        mobileNav.classList.remove('open');
+                        mobileNav.style.maxHeight = '0';
+                    }
+                }
+            });
+        });
+
+        // Hover effects for tool cards and glass cards
+        document.querySelectorAll('.glass-card, .tool-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-5px)';
+                card.style.borderColor = '#a855f7';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+                card.style.borderColor = 'rgba(75, 85, 99, 0.5)';
+            });
+        });
+    </script>
+</body>
+</html>
